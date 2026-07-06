@@ -53,3 +53,18 @@ def test_delete_user(client, user):
     # Then
     response.status_code == HTTPStatus.OK
     response.json() == {"message": "User deleted"}
+
+
+def test_get_token(client, user):
+
+    # GIVEN
+    response = client.post(
+        "/auth", data={"username": user.email, "password": user.clean_passwd}
+    )
+
+    # WHEN
+    token = response.json()
+
+    assert response.status_code == HTTPStatus.OK
+    assert "token_type" in token
+    assert "access_token" in token
