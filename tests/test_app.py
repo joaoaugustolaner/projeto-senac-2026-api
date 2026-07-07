@@ -30,6 +30,25 @@ def test_create_user(client):
     }
 
 
+def test_create_story(authenticated_user):
+
+    response = authenticated_user.post(
+        "/story",
+        json={
+            "author": "joao",
+            "title": "Se essa casa fosse minha",
+            "story": "Era uma vez...",
+        },
+    )
+
+    assert response.status_code == HTTPStatus.CREATED
+    assert response.json() == {
+        "id": 1,
+        "title": "Se essa casa fosse minha",
+        "email": "example@example.com",
+    }
+
+
 def test_read_user(client):
 
     response = client.get("/users/")

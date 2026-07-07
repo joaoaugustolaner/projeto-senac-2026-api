@@ -24,8 +24,7 @@ def test_create_user(session, mock_db_time):
 
 def test_create_story(session, mock_db_time, user):
     with mock_db_time(model=Story) as time:
-        new_story = Story(author="jj", 
-                          title="Titulo", story="Era uma vez...")
+        new_story = Story(author="jj", title="Titulo", story="Era uma vez...")
 
         new_story.email = user.email
 

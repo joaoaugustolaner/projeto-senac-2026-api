@@ -10,7 +10,7 @@ from sqlalchemy.pool import StaticPool
 from viajei_api.app import app
 from viajei_api.database import get_session
 from viajei_api.models import User, table_registry
-from viajei_api.security import get_password_hash, get_current_user
+from viajei_api.security import get_current_user, get_password_hash
 
 
 @contextmanager
@@ -73,6 +73,7 @@ def user(session):
 
     user.clean_passwd = password
     return user
+
 
 @pytest.fixture
 def authenticated_user(client, user):

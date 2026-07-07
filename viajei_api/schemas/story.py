@@ -1,10 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class StorySchema(BaseModel):
     author: str
     title: str
-    email: str
     story: str
 
 
@@ -16,3 +15,4 @@ class StoryPublic(BaseModel):
     id: int
     title: str
     email: str
+    model_config = ConfigDict(from_attributes=True)

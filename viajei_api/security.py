@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from zoneinfo import ZoneInfo
 
-from http import HTTPStatus
-from jwt import encode, decode
-from pwdlib import PasswordHash
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
+from jwt import decode, encode
+from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,7 @@ TOKEN_ACESSO_MINUTOS_EXPIRAR = 30
 
 contexto_senha = PasswordHash.recommended()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth")
+
 
 def create_token(dados: dict):
     para_codificar = dados.copy()
@@ -41,8 +42,8 @@ def verify_password(plain_password: str, hashed_password: str):
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme), 
-    session: Session = Depends(get_session)
+    token: str = Depends(oauth2_scheme),
+    session: Session = Depends(get_session),
 ):
     try:
         payload = decode(token, CHAVE_SECRETA, algorithms=[ALGORITMO])
@@ -54,20 +55,19 @@ def get_current_user(
                 detail="User not authenticated",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-    except:
+    except AttributeError:
         raise HTTPException(
-                status_code=HTTPStatus.UNAUTHORIZED,
-                detail="Could not validate credentials",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        
-    
+            status_code=HTTPStatus.UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     user = session.scalar(select(User).where(User.email == email))
-    
+
     if user is None:
         raise HTTPException(
-                status_code=HTTPStatus.NOT_FOUND,
-                detail="User credentials are invalid",
-            )
-        
+            status_code=HTTPStatus.NOT_FOUND,
+            detail="User credentials are invalid",
+        )
+
     return user

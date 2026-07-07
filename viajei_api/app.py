@@ -7,15 +7,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from viajei_api.database import get_session
-from viajei_api.models import User, Story
+from viajei_api.models import Story, User
 from viajei_api.schemas.message import Message
 from viajei_api.schemas.story import StoryPublic, StorySchema
 from viajei_api.schemas.user import UserList, UserPublic, UserSchema
 from viajei_api.security import (
     create_token,
+    get_current_user,
     get_password_hash,
     verify_password,
-    get_current_user
 )
 
 app = FastAPI()
@@ -109,20 +109,20 @@ def retrieve_token(
 
 
 @app.post("/story", status_code=HTTPStatus.CREATED, response_model=StoryPublic)
-def create_story(story: StorySchema, 
-                session: Session = Depends(get_session),
-                user: User = Depends(get_current_user)):
-    
+def create_story(
+    story: StorySchema,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+
     new_story = Story(
-        author=story.author,
-        title=story.title,
-        story=story.story
+        author=story.author, title=story.title, story=story.story
     )
-    
+
     new_story.email = user.email
-    
+
     session.add(new_story)
     session.commit()
     session.refresh(new_story)
-    
+
     return new_story
