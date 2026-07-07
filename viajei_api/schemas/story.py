@@ -1,8 +1,18 @@
-from viajei_api.schemas.user import User
+from pydantic import BaseModel
 
 
-class Story:
-    name: str
+class StorySchema(BaseModel):
+    author: str
     title: str
-    email = User.email
-    body: str
+    email: str
+    story: str
+
+
+class StoryDB(StorySchema):
+    id: int
+
+
+class StoryPublic(BaseModel):
+    id: int
+    title: str
+    email: str

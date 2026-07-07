@@ -1,20 +1,21 @@
 from http import HTTPStatus
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
-
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from viajei_api.database import get_session
-from viajei_api.models import User
+from viajei_api.models import User, Story
 from viajei_api.schemas.message import Message
+from viajei_api.schemas.story import StoryPublic, StorySchema
 from viajei_api.schemas.user import UserList, UserPublic, UserSchema
 from viajei_api.security import (
     create_token,
     get_password_hash,
     verify_password,
+    get_current_user
 )
 
 app = FastAPI()
@@ -29,17 +30,18 @@ origins = [
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = origins,
-    allow_methods = ["*"],
-    allow_headers = ["*"]
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
 
 @app.get("/")
 def read_root():
     return {"message": "Bem vindo!"}
 
 
-@app.post("/users/", status_code=HTTPStatus.CREATED, response_model=UserPublic)
+@app.post("/users", status_code=HTTPStatus.CREATED, response_model=UserPublic)
 def create_user(user: UserSchema, session: Session = Depends(get_session)):
 
     db_user = session.scalar(select(User).where((User.email == user.email)))
@@ -58,7 +60,7 @@ def create_user(user: UserSchema, session: Session = Depends(get_session)):
     return db_user
 
 
-@app.get("/users/", response_model=UserList)
+@app.get("/users", response_model=UserList)
 def read_users(
     skip: int = 0, limit: int = 100, session: Session = Depends(get_session)
 ):
@@ -104,3 +106,23 @@ def retrieve_token(
 
     token_acesso = create_token(dados={"sub": user.email})
     return {"access_token": token_acesso, "token_type": "bearer"}
+
+
+@app.post("/story", status_code=HTTPStatus.CREATED, response_model=StoryPublic)
+def create_story(story: StorySchema, 
+                session: Session = Depends(get_session),
+                user: User = Depends(get_current_user)):
+    
+    new_story = Story(
+        author=story.author,
+        title=story.title,
+        story=story.story
+    )
+    
+    new_story.email = user.email
+    
+    session.add(new_story)
+    session.commit()
+    session.refresh(new_story)
+    
+    return new_story
